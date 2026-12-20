@@ -1,0 +1,25 @@
+{
+  "provider": "gemini",
+  "gemini_model": "auto",
+  "handle": "@imshahrrokh",
+  "model": "claude-haiku-5-5",
+  "youtube_queries": [
+    "roof garden design",
+    "terrace garden ideas",
+    "rooftop garden trends",
+    "landscape design trends"
+  ],
+  "news_queries": [
+    "roof garden trends",
+    "terrace garden design",
+    "landscaping trends"
+  ],
+  "youtube_days": 14,
+  "youtube_per_query": 5,
+  "news_per_query": 4,
+  "max_trend_items": 14,
+  "pexels_fallback_query": "roof garden",
+  "manual_notes": [],
+  "font_bold": "fonts/Vazirmatn-Bold.ttf",
+  "font_regular": "fonts/Vazirmatn-Regular.ttf"
+}

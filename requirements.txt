@@ -1,0 +1,6 @@
+anthropic
+requests
+feedparser
+Pillow
+arabic-reshaper
+python-bidi
