@@ -3,24 +3,77 @@
   "gemini_model": "gemini-3.5-flash-lite",
   "handle": "@decobagh",
   "model": "claude-haiku-5-5",
-  "youtube_queries": [
-    "roof garden design",
-    "terrace garden ideas",
-    "rooftop garden trends",
-    "landscape design trends"
-  ],
-  "news_queries": [
-    "roof garden trends",
-    "terrace garden design",
-    "landscaping trends"
-  ],
-  "youtube_days": 14,
-  "youtube_per_query": 5,
-  "news_per_query": 4,
-  "max_trend_items": 14,
   "pexels_fallback_query": "roof garden",
-  "manual_notes": [],
   "font_bold": "fonts/Vazirmatn-Bold.ttf",
   "font_regular": "fonts/Vazirmatn-Regular.ttf",
-  "cta_button": "برای مشاوره پیام بدید"
+  "cta_button": "برای مشاوره پیام بدید",
+  "areas": [
+    {
+      "id": "roof",
+      "fa": "روف گاردن",
+      "en": "roof garden",
+      "weight": 5
+    },
+    {
+      "id": "terrace",
+      "fa": "تراس گاردن",
+      "en": "terrace garden",
+      "weight": 3
+    },
+    {
+      "id": "landscape",
+      "fa": "محوطه سازی",
+      "en": "landscape design",
+      "weight": 2
+    }
+  ],
+  "kinds": [
+    {
+      "id": "material",
+      "fa": "متریال",
+      "en": "materials",
+      "brief": "معرفی یک متریال مشخص (مثل موزاییک، سنگ، کفپوش، چوب و ترموود، چراغ و نورپردازی، پرگولا، آب‌نما، باکس کاشت، عایق و زهکشی) با مزایا، معایب و جای مناسب مصرف"
+    },
+    {
+      "id": "trend",
+      "fa": "ترند",
+      "en": "trends",
+      "brief": "ترندهای جدید طراحی و متریال، دلیل محبوب‌شدنشون و اینکه برای ایران چقدر مناسبه"
+    },
+    {
+      "id": "execution",
+      "fa": "اجرا",
+      "en": "installation how to",
+      "brief": "اصول و روش‌های اجرا؛ مرحله‌های کار و خطاهای رایج"
+    },
+    {
+      "id": "design",
+      "fa": "اصول طراحی",
+      "en": "design principles",
+      "brief": "اصول طراحی؛ تناسب، نور، رنگ، چیدمان گیاه و فضای نشیمن"
+    }
+  ],
+  "iran_queries": [],
+  "iran_sites": [],
+  "iran_feeds": [],
+  "foreign_feeds": [],
+  "iran_keywords": [
+    "باغ",
+    "بام",
+    "تراس",
+    "محوطه",
+    "گیاه",
+    "فضای سبز",
+    "سنگ",
+    "موزاییک",
+    "کفپوش",
+    "نورپردازی",
+    "پرگولا",
+    "چمن"
+  ],
+  "max_iran": 8,
+  "max_foreign": 6,
+  "max_youtube": 4,
+  "youtube_days": 30,
+  "manual_notes": []
 }
