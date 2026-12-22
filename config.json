@@ -1,6 +1,6 @@
 {
   "provider": "gemini",
-  "gemini_model": "auto",
+  "gemini_model": "gemini-3.5-flash-lite",
   "handle": "@imshahrrokh",
   "model": "claude-haiku-5-5",
   "youtube_queries": [
