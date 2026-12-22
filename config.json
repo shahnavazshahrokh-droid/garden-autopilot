@@ -1,7 +1,7 @@
 {
   "provider": "gemini",
   "gemini_model": "gemini-3.5-flash-lite",
-  "handle": "@imshahrrokh",
+  "handle": "@decobagh",
   "model": "claude-haiku-5-5",
   "youtube_queries": [
     "roof garden design",
@@ -21,5 +21,6 @@
   "pexels_fallback_query": "roof garden",
   "manual_notes": [],
   "font_bold": "fonts/Vazirmatn-Bold.ttf",
-  "font_regular": "fonts/Vazirmatn-Regular.ttf"
+  "font_regular": "fonts/Vazirmatn-Regular.ttf",
+  "cta_button": "برای مشاوره پیام بدید"
 }
