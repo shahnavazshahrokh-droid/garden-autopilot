@@ -1,5 +1,5 @@
 """تنها بخش LLM: یک فراخوانی کوتاه به Haiku برای ساخت یک پست کاروسل."""
-import json, os, re
+import json, os, re, time
 import requests
 
 SYSTEM = """تو صدای پیج «دکوباغ» هستی؛ پیج یک مجری باتجربه محوطه‌سازی، روف گاردن و تراس گاردن در ایران.
@@ -21,10 +21,8 @@ SYSTEM = """تو صدای پیج «دکوباغ» هستی؛ پیج یک مجر�
 GEM = "https://generativelanguage.googleapis.com/v1beta"
 
 
-def _pick_gemini_model(key, wanted):
-    """اگر اسم مدل در config مشخص نباشد، یک مدل flash رایگان را خودکار پیدا می‌کند."""
-    if wanted and wanted != "auto":
-        return wanted
+def _flash_models(key):
+    """فهرست مدل‌های flash قابل استفاده؛ lite و غیر preview اول."""
     r = requests.get(f"{GEM}/models", params={"key": key, "pageSize": 200}, timeout=30)
     r.raise_for_status()
     names = []
@@ -35,16 +33,27 @@ def _pick_gemini_model(key, wanted):
         if "flash" not in n or any(x in n for x in ("image", "tts", "live", "audio", "embed", "thinking", "robotics")):
             continue
         names.append(n)
-    if not names:
-        raise RuntimeError("هیچ مدل flash پیدا نشد؛ gemini_model را در config.json دستی بنویس")
-    # ترجیح: lite (سهمیه رایگان بیشتر)، غیر preview/exp، جدیدترین
-    names.sort(key=lambda n: ("lite" not in n, "preview" in n or "exp" in n, n), reverse=False)
-    return names[0]
+    names.sort(key=lambda n: ("lite" not in n, "preview" in n or "exp" in n, n))
+    return names
 
 
-def _call_gemini(system, user, cfg):
+def _candidates(cfg):
     key = os.environ["GEMINI_API_KEY"]
-    model = _pick_gemini_model(key, cfg.get("gemini_model", "auto"))
+    first = cfg.get("gemini_model")
+    out = [first] if first and first != "auto" else []
+    try:
+        for n in _flash_models(key):
+            if n not in out:
+                out.append(n)
+    except Exception as e:
+        print("list models failed:", e)
+    if not out:
+        raise RuntimeError("هیچ مدل Gemini پیدا نشد؛ gemini_model را در config.json بنویس")
+    return out[:4]
+
+
+def _call_gemini(system, user, model):
+    key = os.environ["GEMINI_API_KEY"]
     print("gemini model:", model)
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
@@ -53,7 +62,7 @@ def _call_gemini(system, user, cfg):
     }
     r = requests.post(f"{GEM}/models/{model}:generateContent", headers={"x-goog-api-key": key}, json=body, timeout=120)
     if not r.ok:
-        raise RuntimeError(f"Gemini error: {r.text[:500]}")
+        raise RuntimeError(f"Gemini error {r.status_code}: {r.text[:300]}")
     j = r.json()
     return "".join(p.get("text", "") for p in j["candidates"][0]["content"]["parts"])
 
@@ -68,8 +77,10 @@ def _call_claude(system, user, cfg):
 
 
 def _parse(text):
-    m = re.search(r"\{.*\}", text, re.S)
-    post = json.loads(m.group(0))
+    start, end = text.find("{"), text.rfind("}")
+    raw = text[start:end + 1]
+    raw = re.sub(r",\s*([}\]])", r"\1", raw)  # حذف ویرگول اضافی قبل از } یا ]
+    post = json.loads(raw)
     assert len(post["slides"]) == 5, "expected 5 slides"
     for k in ("topic", "image_query", "caption", "hashtags"):
         assert post.get(k), f"missing {k}"
@@ -82,12 +93,17 @@ def generate(trends, history, cfg):
     user = "ترندهای این هفته:\n- " + "\n- ".join(trends)
     if history:
         user += "\n\nموضوعات اخیر (تکرار نکن):\n- " + "\n- ".join(history)
-    call = _call_gemini if cfg.get("provider", "gemini") == "gemini" else _call_claude
+    gemini = cfg.get("provider", "gemini") == "gemini"
+    models = _candidates(cfg) if gemini else [None]
     last = None
-    for attempt in range(2):  # یک بار تلاش مجدد اگر خروجی معتبر نبود
+    for attempt in range(6):  # چند تلاش؛ بعد از هر دو خطا مدل بعدی
+        model = models[min(attempt // 2, len(models) - 1)]
         try:
-            return _parse(call(SYSTEM, user, cfg))
+            text = _call_gemini(SYSTEM, user, model) if gemini else _call_claude(SYSTEM, user, cfg)
+            return _parse(text)
         except Exception as e:
             last = e
-            print("generate attempt failed:", e)
+            print(f"attempt {attempt + 1} failed:", str(e)[:300])
+            busy = any(c in str(e) for c in ("503", "429", "UNAVAILABLE"))
+            time.sleep(8 * (attempt + 1) if busy else 2)
     raise last
