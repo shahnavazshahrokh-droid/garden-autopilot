@@ -89,10 +89,25 @@ def _parse(text):
     return post
 
 
-def generate(trends, history, cfg):
-    user = "ترندهای این هفته:\n- " + "\n- ".join(trends)
+def _build_user(groups, history, focus):
+    area, kind = focus["area"], focus["kind"]
+    u = (f"موضوع این پست: {area['fa']} — {kind['fa']}\n"
+         f"منظور: {kind['brief']}\n"
+         "محتوا باید دقیقاً روی همین حوزه باشد. اگر حوزه «محوطه سازی» نیست، محوطه‌سازی را مرکز پست قرار نده. "
+         "مثال‌های کاربردی و آموزشی بده.\n\n"
+         "ایده‌ها را از منابع زیر بگیر ولی عین عنوان‌ها را کپی نکن. اولویت با منابع ایرانی، بعد خارجی، بعد یوتوب؛ "
+         "اگر منبع ایرانی مرتبط نبود از خارجی ایده بگیر و با شرایط ایران تطبیق بده.\n")
+    for title, key in (("منابع ایرانی (اولویت اول)", "iran"), ("منابع خارجی (اولویت دوم)", "foreign"),
+                       ("یوتوب (اولویت سوم)", "youtube"), ("یادداشت‌های خود صاحب پیج", "manual")):
+        if groups.get(key):
+            u += f"\n{title}:\n- " + "\n- ".join(groups[key]) + "\n"
     if history:
-        user += "\n\nموضوعات اخیر (تکرار نکن):\n- " + "\n- ".join(history)
+        u += "\nموضوعات اخیر (تکرار نکن):\n- " + "\n- ".join(history)
+    return u
+
+
+def generate(groups, history, cfg, focus):
+    user = _build_user(groups, history, focus)
     gemini = cfg.get("provider", "gemini") == "gemini"
     models = _candidates(cfg) if gemini else [None]
     last = None
