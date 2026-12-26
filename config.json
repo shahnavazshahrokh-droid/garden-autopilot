@@ -1,12 +1,9 @@
 {
   "provider": "gemini",
   "gemini_model": "gemini-3.5-flash-lite",
-  "handle": "@decobagh",
   "model": "claude-haiku-5-5",
-  "pexels_fallback_query": "roof garden",
   "font_bold": "fonts/Vazirmatn-Bold.ttf",
   "font_regular": "fonts/Vazirmatn-Regular.ttf",
-  "cta_button": "برای مشاوره پیام بدید",
   "areas": [
     {
       "id": "roof",
@@ -275,5 +272,11 @@
     "هزینه پنهان و چطور کنترلش کنیم",
     "داستان یک پروژه فرضی از مشکل تا نتیجه",
     "افسانه‌ها و حقیقت‌ها"
-  ]
+  ],
+  "theme": "light",
+  "account_name": "دکوباغ",
+  "account_site": "DecoBagh.com",
+  "logo": "assets/logo.png",
+  "footer_name": "دکوباغ",
+  "footer_text": "مجری پروژه‌های محوطه‌سازی، روف گاردن و تراس گاردن"
 }
