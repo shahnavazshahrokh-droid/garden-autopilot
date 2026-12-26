@@ -1,13 +1,29 @@
 """جمع‌آوری ترند بدون مصرف توکن. اولویت: سایت‌های ایرانی ← سایت‌های خارجی ← یوتوب.
 موضوع هر پست (حوزه + نوع محتوا) به‌صورت چرخشی انتخاب می‌شود و جستجوها بر اساس آن ساخته می‌شوند."""
-import os, datetime as dt
+import os, random, datetime as dt
 import requests, feedparser
 
 
-def pick_focus(cfg, n):
-    """حوزه (روف گاردن > تراس > محوطه‌سازی با وزن config) و نوع محتوا را چرخشی انتخاب می‌کند."""
+def _norm(h):
+    return h if isinstance(h, dict) else {"topic": str(h)}
+
+
+def pick_focus(cfg, history):
+    """حوزه و نوع محتوا چرخشی؛ موضوع دقیق و زاویه تصادفی ولی بدون تکرار اخیر."""
+    hist = [_norm(h) for h in history]
+    n = len(hist)
     areas = [a for a in cfg["areas"] for _ in range(a["weight"])]
-    return {"area": areas[n % len(areas)], "kind": cfg["kinds"][n % len(cfg["kinds"])]}
+    area = areas[n % len(areas)]
+    kind = cfg["kinds"][n % len(cfg["kinds"])]
+    pool = cfg.get("subjects", {}).get(kind["id"], [])
+    used = [h.get("subject") for h in hist if h.get("kind") == kind["id"]]
+    recent = set(used[-(len(pool) - 1):]) if len(pool) > 1 else set()
+    cands = [s for s in pool if s["fa"] not in recent] or pool
+    subject = random.choice(cands) if cands else None
+    angles = cfg.get("angles", [])
+    last = [h.get("angle") for h in hist[-3:]]
+    acands = [x for x in angles if x not in last] or angles
+    return {"area": area, "kind": kind, "subject": subject, "angle": random.choice(acands) if acands else ""}
 
 
 def gnews(q, lang):
@@ -63,7 +79,9 @@ def collect(cfg, focus):
     area, kind = focus["area"], focus["kind"]
     # ۱) ایرانی
     iran = []
-    for q in [f"{area['fa']} {kind['fa']}", area["fa"], f"{kind['fa']} فضای سبز"] + cfg.get("iran_queries", []):
+    sub = focus.get("subject")
+    qs = ([f"{area['fa']} {sub['fa']}", sub["fa"]] if sub else []) + [f"{area['fa']} {kind['fa']}", area["fa"]]
+    for q in qs + cfg.get("iran_queries", []):
         iran += _safe(gnews, q, "fa")
     for site in cfg.get("iran_sites", []):
         iran += _safe(gnews, f"{area['fa']} site:{site}", "fa")
@@ -73,14 +91,15 @@ def collect(cfg, focus):
         iran = [x for x in iran if any(k in x for k in kw)]
     # ۲) خارجی
     foreign = []
-    for q in [f"{area['en']} {kind['en']}", f"{area['en']} ideas"]:
+    fq = ([f"{sub['en']} {area['en']}"] if sub else []) + [f"{area['en']} {kind['en']}"]
+    for q in fq:
         foreign += _safe(gnews, q, "en")
     foreign += feed_titles(cfg.get("foreign_feeds", []))
     # ۳) یوتوب
     yt = []
     key = os.getenv("YOUTUBE_API_KEY")
     if key:
-        yt = _safe(youtube, [f"{area['en']} {kind['en']}", area["en"]], cfg.get("youtube_days", 30), 3, key)
+        yt = _safe(youtube, ([f"{sub['en']} {area['en']}"] if sub else []) + [f"{area['en']} {kind['en']}"], cfg.get("youtube_days", 30), 3, key)
     groups = {
         "iran": _dedupe(iran, cfg.get("max_iran", 8)),
         "foreign": _dedupe(foreign, cfg.get("max_foreign", 6)),

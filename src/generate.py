@@ -12,9 +12,9 @@ SYSTEM = """تو صدای پیج «دکوباغ» هستی؛ پیج یک مجر�
 - اسلاید اول قلاب (سؤال یا ادعای جالب)، اسلاید آخر دعوت دوستانه به پیام دادن بدون فشار.
 - در title شماره نگذار (شماره خودکار اضافه می‌شود).
 - کپشن: ۴ تا ۶ خط، با یک جمله قلاب شروع شود، لحن شخصی، و با یک سؤال تمام شود تا مردم کامنت بگذارند.
-محدودیت: tag حداکثر ۳ کلمه، title حداکثر ۴۵ حرف، body بین ۱۷۰ تا ۲۴۰ حرف.
+محدودیت: tag حداکثر ۳ کلمه، title حداکثر ۴۵ حرف، body بین ۱۷۰ تا ۲۴۰ حرف، short یک جمله خیلی کوتاه و جذاب (حداکثر ۷۰ حرف) برای ریلز که خلاصه همان body است.
 دقیقاً ۵ اسلاید. فقط JSON خالص برگردان، بدون توضیح و بدون ```، با این ساختار:
-{"topic":"موضوع کوتاه","image_query":"2-4 English words for stock photo","slides":[{"tag":"","title":"","body":""}],"caption":"کپشن","hashtags":["#..."]}
+{"topic":"موضوع کوتاه","image_query":"2-4 English words for stock photo","slides":[{"tag":"","title":"","body":"","short":""}],"caption":"کپشن","hashtags":["#..."]}
 هشتگ‌ها ۷ تا ۱۰ تا، ترکیب فارسی و پرجستجو."""
 
 
@@ -58,7 +58,7 @@ def _call_gemini(system, user, model):
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": user}]}],
-        "generationConfig": {"maxOutputTokens": 4000, "temperature": 0.8, "responseMimeType": "application/json"},
+        "generationConfig": {"maxOutputTokens": 4000, "temperature": 0.95, "responseMimeType": "application/json"},
     }
     r = requests.post(f"{GEM}/models/{model}:generateContent", headers={"x-goog-api-key": key}, json=body, timeout=120)
     if not r.ok:
@@ -91,8 +91,11 @@ def _parse(text):
 
 def _build_user(groups, history, focus):
     area, kind = focus["area"], focus["kind"]
+    sub = focus.get("subject")
     u = (f"موضوع این پست: {area['fa']} — {kind['fa']}\n"
          f"منظور: {kind['brief']}\n"
+         + (f"موضوع دقیق (حتماً پست درباره همین باشد): {sub['fa']}\n" if sub else "")
+         + (f"زاویه روایت: {focus['angle']}\n" if focus.get("angle") else "") +
          "محتوا باید دقیقاً روی همین حوزه باشد. اگر حوزه «محوطه سازی» نیست، محوطه‌سازی را مرکز پست قرار نده. "
          "مثال‌های کاربردی و آموزشی بده.\n\n"
          "ایده‌ها را از منابع زیر بگیر ولی عین عنوان‌ها را کپی نکن. اولویت با منابع ایرانی، بعد خارجی، بعد یوتوب؛ "

@@ -75,5 +75,205 @@
   "max_foreign": 6,
   "max_youtube": 4,
   "youtube_days": 30,
-  "manual_notes": []
+  "manual_notes": [],
+  "subjects": {
+    "material": [
+      {
+        "fa": "موزاییک و سنگ‌فرش کف",
+        "en": "paving tiles stone outdoor flooring"
+      },
+      {
+        "fa": "سنگ طبیعی در برابر سنگ مصنوعی",
+        "en": "natural stone vs artificial stone"
+      },
+      {
+        "fa": "چوب ترموود و WPC",
+        "en": "thermowood WPC decking"
+      },
+      {
+        "fa": "چمن مصنوعی",
+        "en": "artificial grass"
+      },
+      {
+        "fa": "چراغ و نورپردازی باغ",
+        "en": "garden lighting"
+      },
+      {
+        "fa": "پرگولا و آلاچیق",
+        "en": "pergola gazebo"
+      },
+      {
+        "fa": "آب‌نما و فواره",
+        "en": "garden water feature fountain"
+      },
+      {
+        "fa": "باکس کاشت و گلدان سبک",
+        "en": "planter boxes lightweight"
+      },
+      {
+        "fa": "عایق و زهکشی بام سبز",
+        "en": "green roof waterproofing drainage"
+      },
+      {
+        "fa": "خاک سبک و پرلیت",
+        "en": "lightweight growing medium rooftop"
+      },
+      {
+        "fa": "نرده و حفاظ",
+        "en": "terrace railing balustrade"
+      },
+      {
+        "fa": "سایبان و بادشکن",
+        "en": "shade sail windbreak terrace"
+      },
+      {
+        "fa": "آبیاری قطره‌ای",
+        "en": "drip irrigation"
+      },
+      {
+        "fa": "مبلمان فضای باز مقاوم",
+        "en": "outdoor furniture weatherproof"
+      },
+      {
+        "fa": "رنگ و پوشش ضدآب",
+        "en": "waterproof coating outdoor"
+      }
+    ],
+    "trend": [
+      {
+        "fa": "رنگ و متریال ترند این فصل",
+        "en": "garden color trends"
+      },
+      {
+        "fa": "گیاهان کم‌آب و مقاوم",
+        "en": "drought tolerant plants"
+      },
+      {
+        "fa": "باغچه عمودی و دیوار سبز",
+        "en": "vertical garden green wall"
+      },
+      {
+        "fa": "تراس چندمنظوره",
+        "en": "multifunctional terrace"
+      },
+      {
+        "fa": "نورپردازی گرم و دلنشین",
+        "en": "warm outdoor lighting ideas"
+      },
+      {
+        "fa": "باغ کوچک مینیمال",
+        "en": "minimalist small garden"
+      },
+      {
+        "fa": "آشپزخانه و باربیکیو فضای باز",
+        "en": "outdoor kitchen barbecue area"
+      },
+      {
+        "fa": "سبک ژاپنی و مدیترانه‌ای",
+        "en": "japanese mediterranean garden style"
+      },
+      {
+        "fa": "تراس زمستانی",
+        "en": "winter terrace garden"
+      },
+      {
+        "fa": "بافت و مصالح طبیعی",
+        "en": "natural textures materials outdoor"
+      }
+    ],
+    "execution": [
+      {
+        "fa": "ساخت بستر کاشت روی بام",
+        "en": "rooftop planting bed construction"
+      },
+      {
+        "fa": "جلوگیری از نشتی و رطوبت",
+        "en": "roof garden leak prevention"
+      },
+      {
+        "fa": "آبیاری قطره‌ای قدم‌به‌قدم",
+        "en": "install drip irrigation step by step"
+      },
+      {
+        "fa": "نصب پرگولا",
+        "en": "install pergola"
+      },
+      {
+        "fa": "اجرای کف‌سازی سنگ",
+        "en": "stone paving installation"
+      },
+      {
+        "fa": "عایق‌کاری قبل از کاشت",
+        "en": "waterproofing before planting roof"
+      },
+      {
+        "fa": "برق‌کشی و نورپردازی ایمن",
+        "en": "outdoor electrical lighting safe installation"
+      },
+      {
+        "fa": "خطاهای رایج اجرای روف گاردن",
+        "en": "roof garden common mistakes"
+      },
+      {
+        "fa": "نگهداری فصلی",
+        "en": "seasonal garden maintenance"
+      },
+      {
+        "fa": "بارگذاری و ظرفیت سازه",
+        "en": "roof load capacity garden"
+      }
+    ],
+    "design": [
+      {
+        "fa": "تناسب و مقیاس فضا",
+        "en": "garden design scale proportion"
+      },
+      {
+        "fa": "نور و سایه",
+        "en": "garden light shade design"
+      },
+      {
+        "fa": "ترکیب رنگ و بافت گیاه",
+        "en": "plant color texture combination"
+      },
+      {
+        "fa": "چیدمان نشیمن",
+        "en": "outdoor seating layout"
+      },
+      {
+        "fa": "مسیر و حرکت در فضا",
+        "en": "garden path circulation design"
+      },
+      {
+        "fa": "حریم خصوصی و پوشش دید",
+        "en": "terrace privacy screening"
+      },
+      {
+        "fa": "طراحی برای باد و آفتاب",
+        "en": "design for wind sun exposure rooftop"
+      },
+      {
+        "fa": "ارتفاع‌بندی گیاه‌ها",
+        "en": "layered planting heights"
+      },
+      {
+        "fa": "بودجه‌بندی طراحی",
+        "en": "garden design budget"
+      },
+      {
+        "fa": "سبک مدرن، سنتی یا مینیمال",
+        "en": "modern traditional minimalist garden design"
+      }
+    ]
+  },
+  "angles": [
+    "اشتباه رایجی که خیلی‌ها می‌کنن",
+    "مقایسه دو گزینه (کدوم بهتر و چرا)",
+    "چک‌لیست قبل از شروع",
+    "سؤال و جواب با مشتری",
+    "مراحل اجرا قدم‌به‌قدم",
+    "هزینه پنهان و چطور کنترلش کنیم",
+    "داستان یک پروژه فرضی از مشکل تا نتیجه",
+    "افسانه‌ها و حقیقت‌ها"
+  ]
 }
