@@ -7,25 +7,46 @@ def _api(m):
 
 
 def _chat():
-    return os.environ["TELEGRAM_CHAT_ID"]
+    return str(os.environ["TELEGRAM_CHAT_ID"])
 
 
-def notify(text):
-    requests.post(_api("sendMessage"), json={"chat_id": _chat(), "text": text}, timeout=30)
+def notify(text, markup=None):
+    body = {"chat_id": _chat(), "text": text}
+    if markup:
+        body["reply_markup"] = markup
+    requests.post(_api("sendMessage"), json=body, timeout=30)
 
 
-def send_package(post, slide_files, reel_path=None):
-    """آلبوم اسلایدها، ریلز و کپشن را برای انتشار دستی می‌فرستد."""
+def get_updates(offset=None):
+    p = {"timeout": 0, "allowed_updates": json.dumps(["message", "callback_query"])}
+    if offset:
+        p["offset"] = offset
+    return requests.get(_api("getUpdates"), params=p, timeout=30).json().get("result", [])
+
+
+def confirm_upto(update_id):
+    get_updates(update_id + 1)
+
+
+def answer_callback(cb_id):
+    try:
+        requests.post(_api("answerCallbackQuery"), json={"callback_query_id": cb_id}, timeout=10)
+    except Exception:
+        pass
+
+
+KEYBOARD = {"inline_keyboard": [[{"text": "🔄 پست جدید", "callback_data": "new"}]]}
+
+
+def send_package(post, slide_files):
+    """آلبوم اسلایدها + کپشن با دکمه‌ها. انتشار را خودت انجام می‌دهی."""
     media, fh = [], {}
     for i, f in enumerate(slide_files):
         media.append({"type": "photo", "media": f"attach://p{i}"})
         fh[f"p{i}"] = open(f, "rb")
     requests.post(_api("sendMediaGroup"), data={"chat_id": _chat(), "media": json.dumps(media)},
                   files=fh, timeout=180).raise_for_status()
-    if reel_path:
-        with open(reel_path, "rb") as v:
-            requests.post(_api("sendVideo"), data={"chat_id": _chat(), "supports_streaming": "true",
-                                                   "width": 1080, "height": 1920, "caption": "🎬 ریلز"},
-                          files={"video": v}, timeout=300).raise_for_status()
     cap = post["caption"] + "\n\n" + " ".join(post["hashtags"])
-    notify("📝 کپشن (کپی کن):\n\n" + cap)
+    notify("📝 کپشن (کپی کن):\n\n" + cap +
+           "\n\n———\n✏️ برای ویرایش همین‌جا بنویس، مثلاً «اسلاید ۲ کوتاه‌تر بشه» یا «عنوان اسلاید ۴ رو عوض کن».",
+           KEYBOARD)

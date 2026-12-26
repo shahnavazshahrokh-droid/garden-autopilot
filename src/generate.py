@@ -109,19 +109,36 @@ def _build_user(groups, history, focus):
     return u
 
 
-def generate(groups, history, cfg, focus):
-    user = _build_user(groups, history, focus)
+def _ask(system, user, cfg, parse):
     gemini = cfg.get("provider", "gemini") == "gemini"
     models = _candidates(cfg) if gemini else [None]
     last = None
     for attempt in range(6):  # چند تلاش؛ بعد از هر دو خطا مدل بعدی
         model = models[min(attempt // 2, len(models) - 1)]
         try:
-            text = _call_gemini(SYSTEM, user, model) if gemini else _call_claude(SYSTEM, user, cfg)
-            return _parse(text)
+            text = _call_gemini(system, user, model) if gemini else _call_claude(system, user, cfg)
+            return parse(text)
         except Exception as e:
             last = e
             print(f"attempt {attempt + 1} failed:", str(e)[:300])
             busy = any(c in str(e) for c in ("503", "429", "UNAVAILABLE"))
             time.sleep(8 * (attempt + 1) if busy else 2)
     raise last
+
+
+def generate(groups, history, cfg, focus):
+    return _ask(SYSTEM, _build_user(groups, history, focus), cfg, _parse)
+
+
+EDIT_SYSTEM = """تو ویرایشگر پست‌های اینستاگرام پیج «دکوباغ» (محوطه‌سازی و روف گاردن) هستی.
+پست فعلی و درخواست ویرایش صاحب پیج را می‌گیری. فقط همان تغییر خواسته‌شده را اعمال کن و بقیه را عیناً نگه دار.
+لحن همان استادکار صمیمی و محاوره‌ای بماند. قوانین قبلی: دقیقاً ۵ اسلاید، tag حداکثر ۳ کلمه، title حداکثر ۴۵ حرف،
+body بین ۱۷۰ تا ۲۴۰ حرف (مگر خودش خواسته کوتاه‌تر/بلندتر شود)، short حداکثر ۷۰ حرف. عدد و ادعای ساختگی اضافه نکن.
+فقط JSON خالص با همان ساختار قبلی (topic, image_query, slides[{tag,title,body,short}], caption, hashtags) برگردان."""
+
+
+def edit_post(post, instruction, cfg):
+    core = {k: post[k] for k in ("topic", "image_query", "slides", "caption", "hashtags") if k in post}
+    user = "پست فعلی (JSON):\n" + json.dumps(core, ensure_ascii=False) + "\n\nدرخواست ویرایش:\n" + instruction
+    new = _ask(EDIT_SYSTEM, user, cfg, _parse)
+    return {**post, **new}
