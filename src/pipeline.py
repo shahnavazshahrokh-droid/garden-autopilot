@@ -1,6 +1,7 @@
 """منطق مشترک: ساخت پست جدید، رندر مجدد، ذخیره حالت (data/history.json)."""
-import difflib, json, shutil, datetime as dt
+import base64, difflib, io, json, shutil, datetime as dt
 from pathlib import Path
+from PIL import Image, ImageOps
 from trends import collect, pick_focus
 from generate import generate
 from render import render_post
@@ -58,8 +59,34 @@ def new_post(cfg, st):
     return post
 
 
+def add_pics(st, blobs):
+    """عکس‌های ارسالی را به‌ترتیب روی اسلایدهای خالی می‌گذارد (۱ تا ۵)؛ اگر همه پر بود از اول جایگزین می‌شود."""
+    pics = st["last"].setdefault("pics", {})
+    placed = []
+    for data in blobs:
+        free = [k for k in range(1, 6) if str(k) not in pics]
+        slot = free[0] if free else (len(placed) % 5) + 1  # همه پر بود: از اسلاید ۱ جایگزین کن
+        im = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+        im.thumbnail((1000, 1000))
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=78)
+        pics[str(slot)] = base64.b64encode(buf.getvalue()).decode()
+        placed.append(slot)
+    return placed
+
+
 def render_last(cfg, st):
-    """اسلایدهای آخرین پست را می‌سازد."""
+    """اسلایدهای آخرین پست را می‌سازد (عکس‌ها در صورت وجود)."""
+    import render as R
     out = ROOT / "out"
     shutil.rmtree(out, ignore_errors=True)
-    return render_post(st["last"]["post"], cfg, out / "slides")
+    out.mkdir(parents=True)
+    post = dict(st["last"]["post"])
+    images = {}
+    for k, b64 in (st["last"].get("pics") or {}).items():
+        f = out / f"pic{k}.jpg"
+        f.write_bytes(base64.b64decode(b64))
+        images[int(k)] = str(f)
+    if images:
+        post["images"] = images
+    return render_post(post, cfg, out / "slides")
